@@ -12,7 +12,7 @@
   website     = {https://e2ewam.github.io/},
   bibtex_show = {true},
   selected    = {false},
-  abstract    = {World-Action Models (WAMs) rely on visual latent spaces for both policy perception and future prediction. Yet most prevailing WAMs inherit frozen latents from pixel VAEs or general vision encoders, which are optimized independently of action. In this paper, we explore a direct alternative: jointly learning a WAM and its latent space representation end-to-end. We elucidate this design space from a manipulation-oriented perspective, exposing differences between embodied control and previous general visual representation learning. Through controlled studies, we derive empirical insights into shaping manipulation-relevant representations in WAM. Notably, we find that existing anti-collapse techniques are insufficient: a slow-feature shortcut in end-to-end learning impairs downstream manipulation by eroding temporal dynamics, and we introduce targeted remedies to mitigate this shortcut. We distill these findings into E2EWAM and scale it to 1.6B parameters using approximately 6,400 hours of robot and egocentric human data. E2EWAM outperforms frozen-latent WAMs under matched pretraining conditions, achieving 84.46% success on LIBERO-Plus and 56.78% on RoboTwin 2.0 (clean-to-randomized), alongside strong real-world manipulation performance and favorable data-scaling behavior.}
+  abstract    = {World-Action Models (WAMs) rely on visual latent spaces for both policy perception and future prediction. Yet most prevailing WAMs inherit frozen latents from pixel VAEs or general vision encoders, which are optimized independently of action. In this paper, we explore a direct alternative: jointly learning a WAM and its latent space representation end-to-end. We elucidate this design space from a manipulation-oriented perspective, exposing differences between embodied control and previous general visual representation learning. Through controlled studies, we derive empirical insights into shaping manipulation-relevant representations in WAM. Notably, we find that existing anti-collapse techniques are insufficient: a slow-feature shortcut in end-to-end learning impairs downstream manipulation by eroding temporal dynamics, and we introduce targeted remedies to mitigate this shortcut. We distill these findings into E2EWAM and scale it to 1.6B parameters using approximately 6,400 hours of robot and egocentric human data. E2EWAM outperforms frozen-latent WAMs under matched pretraining conditions, achieving 84.46\% success on LIBERO-Plus and 56.78\% on RoboTwin 2.0 (clean-to-randomized), alongside strong real-world manipulation performance and favorable data-scaling behavior.}
 }
 
 @article{xin2026prismwam,
@@ -43,22 +43,24 @@
   abstract    = {Vision-Language-Action models and World-Action Models have advanced language-conditioned robotic manipulation, yet often leave metric relations among actions, objects, and scene geometry implicit. Inspired by how human manipulation combines semantic understanding with spatial feedback, we introduce a metric interaction framework that models object-level and scene-level interactions in physical Cartesian space at a shared metric scale. At the object level, Interaction-Centric Tokens (ICTs) explicitly represent end-effector pose trajectories relative to manipulated objects and are jointly denoised with actions, providing physically grounded interaction supervision. At the scene level, the Metric Action Interaction Field (MAIF) uses action and ICT queries to attend to metric scene point-cloud features and learns geometry-conditioned action corrections. Through two-stage adaptation, our framework improves diverse VLA and WAM baselines with a small number of additional parameters and training steps, yielding gains of 0.80 and 3.59 percentage points on LIBERO and RoboTwin 2.0, alongside 6.80 percentage points on real-world tasks and 7.45 percentage points on out-of-distribution variants.}
 }
 
-% -----------------------------------------------------------------------------
-% Template for adding new publications (remove leading % to activate):
-% -----------------------------------------------------------------------------
-% @inproceedings{hu2027example,
-%   abbr        = {RSS},
-%   title       = {Your Paper Title},
-%   author      = {Hu, Bowen and Coauthor, Name},
-%   booktitle   = {Robotics: Science and Systems (RSS)},
-%   year        = {2027},
-%   month       = {jun},
-%   arxiv       = {2701.00000},
-%   pdf         = {https://arxiv.org/pdf/2701.00000.pdf},
-%   code        = {https://github.com/IamHBW/your-repo},
-%   website     = {https://iamhbw.github.io/your-project/},
-%   preview     = {your_teaser.png}, % place image under assets/img/publication_preview/
-%   bibtex_show = {true},
-%   selected    = {true},
-%   abstract    = {Short abstract of the paper.}
-% }
+-------------------------------------------------------------------------------
+Template for adding new publications (prepend an at-sign before "inproceedings"
+to activate; BibTeX ignores plain text outside entries when no at-sign appears):
+
+inproceedings{hu2027example,
+  abbr        = {RSS},
+  title       = {Your Paper Title},
+  author      = {Hu, Bowen and Coauthor, Name},
+  booktitle   = {Robotics: Science and Systems (RSS)},
+  year        = {2027},
+  month       = {jun},
+  arxiv       = {2701.00000},
+  pdf         = {https://arxiv.org/pdf/2701.00000.pdf},
+  code        = {https://github.com/IamHBW/your-repo},
+  website     = {https://iamhbw.github.io/your-project/},
+  preview     = {your_teaser.png},
+  bibtex_show = {true},
+  selected    = {true},
+  abstract    = {Short abstract of the paper.}
+}
+-------------------------------------------------------------------------------
