@@ -73,8 +73,16 @@ pagination:
 <div class="float-right">
 <i class="fa-solid fa-thumbtack fa-xs"></i>
 </div>
+{% if post.title_zh %}
+<h3 class="card-title text-lowercase"><span class="lang-en">{{ post.title }}</span><span class="lang-zh" lang="zh-CN">{{ post.title_zh }}</span></h3>
+{% else %}
 <h3 class="card-title text-lowercase">{{ post.title }}</h3>
+{% endif %}
+{% if post.description_zh %}
+<p class="card-text"><span class="lang-en">{{ post.description }}</span><span class="lang-zh" lang="zh-CN">{{ post.description_zh }}</span></p>
+{% else %}
 <p class="card-text">{{ post.description }}</p>
+{% endif %}
 
                     {% if post.external_source == blank %}
                       {% assign read_time = post.content | number_of_words | divided_by: 180 | plus: 1 %}
@@ -128,7 +136,9 @@ pagination:
           <div class="col-sm-9">
 {% endif %}
         <h3>
-        {% if post.redirect == blank %}
+        {% if post.redirect == blank and post.title_zh %}
+          <a class="post-title" href="{{ post.url | relative_url }}"><span class="lang-en">{{ post.title }}</span><span class="lang-zh" lang="zh-CN">{{ post.title_zh }}</span></a>
+        {% elsif post.redirect == blank %}
           <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         {% elsif post.redirect contains '://' %}
           <a class="post-title" href="{{ post.redirect }}" target="_blank">{{ post.title }}</a>
@@ -139,7 +149,11 @@ pagination:
           <a class="post-title" href="{{ post.redirect | relative_url }}">{{ post.title }}</a>
         {% endif %}
       </h3>
+      {% if post.description_zh %}
+      <p><span class="lang-en">{{ post.description }}</span><span class="lang-zh" lang="zh-CN">{{ post.description_zh }}</span></p>
+      {% else %}
       <p>{{ post.description }}</p>
+      {% endif %}
       <p class="post-meta">
         {{ read_time }} min read &nbsp; &middot; &nbsp;
         {{ post.date | date: '%B %d, %Y' }}

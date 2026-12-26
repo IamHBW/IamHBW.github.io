@@ -1,0 +1,21 @@
+# UI strings for the EN / 中 language switch (see assets/js/lang-toggle.js).
+# Keys are the English text exactly as rendered (case-insensitive); values are the Chinese text.
+# Only exact matches are swapped, so adding a key here never affects other text.
+strings:
+  # navbar
+  about: 关于
+  blog: 博客
+  publications: 论文
+  projects: 项目
+  repositories: 代码仓库
+  cv: 简历
+  teaching: 教学
+  people: 成员
+  books: 书架
+  news: 动态
+  # about page section headings
+  latest posts: 最新文章
+  selected publications: 代表论文
+  # related posts block at the end of a post
+  enjoy reading this article?: 喜欢这篇文章？
+  "here are some more articles you might like to read next:": 你可能还想读：

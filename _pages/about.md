@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Undergraduate Student, <a href="https://www.zju.edu.cn/english/">Zhejiang University</a>
+subtitle: <span class="lang-en">Undergraduate Student, <a href="https://www.zju.edu.cn/english/">Zhejiang University</a></span><span class="lang-zh" lang="zh-CN"><a href="https://www.zju.edu.cn/">浙江大学</a> 本科生</span>
 
 # Uncomment and place your photo in assets/img/prof_pic.jpg when ready:
 # profile:
@@ -26,6 +26,18 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
+<div class="lang-en" markdown="1">
+
 I am an undergraduate student at [Zhejiang University](https://www.zju.edu.cn/english/). My research interests lie in **robot learning** and **dexterous manipulation**, with a recent focus on world action models and physically grounded robotic control.
 
 You can browse my papers in [Publications](/publications/), featured work in [Projects](/projects/), and notes in [Blog](/blog/).
+
+</div>
+
+<div class="lang-zh" lang="zh-CN" markdown="1">
+
+我是[浙江大学](https://www.zju.edu.cn/)的本科生，研究兴趣是**机器人学习**和**灵巧操作**，近期主要关注世界动作模型（world action models）与基于物理的机器人控制。
+
+你可以在[论文](/publications/)页查看我的论文，在[项目](/projects/)页查看代表性工作，在[博客](/blog/)页阅读我的笔记。
+
+</div>

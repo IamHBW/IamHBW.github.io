@@ -228,3 +228,44 @@ blockquote {
   background: var(--global-code-bg-color);
   font-family: var(--site-serif);
 }
+
+/* ---------- Language switch (EN / 中) — see assets/js/lang-toggle.js ---------- */
+/* English is the default: anything without data-lang="zh" shows the English copy. */
+html:not([data-lang="zh"]) .lang-zh,
+html[data-lang="zh"] .lang-en {
+  display: none !important;
+}
+
+#lang-toggle {
+  padding: 0 0.25rem;
+  border: 0;
+  background-color: inherit;
+  color: var(--global-text-color-light);
+  cursor: pointer;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+
+  .lang-sep {
+    opacity: 0.5;
+  }
+
+  .lang-opt.active {
+    color: var(--global-theme-color);
+    font-weight: 700;
+  }
+
+  &:hover .lang-opt:not(.active) {
+    color: var(--global-hover-color);
+  }
+}
+
+@media (min-width: 576px) {
+  #lang-toggle {
+    transform: translateY(4px);
+  }
+}
