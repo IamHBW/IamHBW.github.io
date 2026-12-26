@@ -1,0 +1,230 @@
+/*******************************************************************************
+ * Site theme: warm "paper journal"
+ * Light: warm-white paper + brick-red accent. Dark: warm charcoal + amber.
+ * Loaded last from assets/css/main.scss, so these rules override gem defaults.
+ * Fonts are loaded via `third_party_libraries.google_fonts` in _config.yml.
+ ******************************************************************************/
+
+:root {
+  --site-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --site-sans: Roboto, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  --global-bg-color: #fffdf8;
+  --global-code-bg-color: rgba(168, 65, 43, 0.06);
+  --global-text-color: #26211c;
+  --global-text-color-light: #857a6e;
+  --global-theme-color: #a8412b;
+  --global-hover-color: #8c3322;
+  --global-hover-text-color: #fffdf8;
+  --global-footer-bg-color: #2b2520;
+  --global-footer-text-color: #cfc5b8;
+  --global-footer-link-color: #f4ead9;
+  --global-distill-app-color: #857a6e;
+  --global-divider-color: rgba(84, 58, 30, 0.14);
+  --global-card-bg-color: #fffdf8;
+  --global-highlight-color: #a8412b;
+  --global-newsletter-bg-color: #fffdf8;
+  --global-newsletter-text-color: #26211c;
+}
+
+html[data-theme="dark"] {
+  --global-bg-color: #1e1b18;
+  --global-code-bg-color: #2a2622;
+  --global-text-color: #ebe3d6;
+  --global-text-color-light: #9d9384;
+  --global-theme-color: #e3a34f;
+  --global-hover-color: #f0b968;
+  --global-hover-text-color: #1e1b18;
+  --global-footer-bg-color: #161412;
+  --global-footer-text-color: #a69b8c;
+  --global-footer-link-color: #ebe3d6;
+  --global-distill-app-color: #ebe3d6;
+  --global-divider-color: #3a342d;
+  --global-card-bg-color: #25211d;
+  --global-highlight-color: #e3a34f;
+  --global-newsletter-bg-color: #25211d;
+  --global-newsletter-text-color: #ebe3d6;
+}
+
+/* ---------- Typography: serif display, sans body (Roboto 400) with CJK fallbacks ---------- */
+body {
+  font-family: var(--site-sans);
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4,
+.post-title,
+.navbar-brand.title,
+.header-bar h1,
+.publications h2.bibliography {
+  font-family: var(--site-serif);
+  letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+}
+
+.post-header .post-title {
+  font-weight: 400;
+}
+
+.post-header .post-title .font-weight-bold,
+.navbar-brand.title .font-weight-bold {
+  font-weight: 700;
+}
+
+/* home section headings: small-caps journal rubric with hairline */
+article > h2 {
+  font-size: 1.6rem;
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+  padding-bottom: 0.3rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.header-bar h1 {
+  font-weight: 500;
+  font-style: italic;
+}
+
+.header-bar h4 {
+  font-family: var(--site-serif);
+  font-weight: 400;
+  color: var(--global-text-color-light);
+}
+
+.post-list li h3 {
+  font-weight: 500;
+}
+
+strong,
+b {
+  font-weight: 700;
+  color: var(--global-text-color);
+}
+
+/* ---------- Navbar: current item = accent + underline bar ---------- */
+.navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+/* ---------- Inline links: soft accent underline, solid on hover ---------- */
+article p a,
+.post-header .desc a,
+.post-description a,
+.contact-note a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--global-theme-color) 35%, transparent);
+}
+
+article p a:hover,
+.post-header .desc a:hover,
+.contact-note a:hover {
+  color: var(--global-hover-color);
+  text-decoration-color: currentColor;
+}
+
+.news .table {
+  margin-bottom: 0.5rem;
+}
+
+table.table a.news-title {
+  color: var(--global-text-color);
+}
+
+table.table a.news-title:hover {
+  color: var(--global-theme-color);
+}
+
+.news table th {
+  font-weight: 500;
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Publications (badge colors come from _data/venues.yml) ---------- */
+.publications ol.bibliography li .abbr abbr {
+  border-radius: 2px !important;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.3em 0.4em;
+}
+
+.publications ol.bibliography li .title {
+  font-family: var(--site-serif);
+  font-weight: 600;
+  font-size: 1.06rem;
+}
+
+.publications ol.bibliography li .author > em {
+  border-bottom: 1.5px solid var(--global-theme-color);
+  font-weight: 500;
+}
+
+.publications ol.bibliography li .periodical em {
+  font-family: var(--site-serif);
+}
+
+.publications ol.bibliography li .links a.btn {
+  border-radius: 3px;
+  border-color: color-mix(in srgb, var(--global-text-color) 35%, transparent);
+  color: var(--global-text-color);
+}
+
+.publications ol.bibliography li .links a.btn:hover {
+  background-color: var(--global-theme-color);
+  border-color: var(--global-theme-color);
+  color: var(--global-hover-text-color);
+}
+
+.publications h2.bibliography {
+  color: color-mix(in srgb, var(--global-theme-color) 55%, var(--global-bg-color));
+  font-style: italic;
+  font-weight: 400;
+}
+
+.bibsearch-form-input {
+  border-color: var(--global-divider-color);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.bibsearch-form-input:focus {
+  border-color: var(--global-theme-color) !important;
+}
+
+/* ---------- Footer ---------- */
+footer.fixed-bottom {
+  border-top: 2px solid var(--global-theme-color);
+}
+
+footer.fixed-bottom a:hover {
+  color: var(--global-theme-color);
+}
+
+html[data-theme="dark"] footer.fixed-bottom {
+  border-top-color: color-mix(in srgb, var(--global-theme-color) 60%, transparent);
+}
+
+/* ---------- Misc ---------- */
+::selection {
+  background: color-mix(in srgb, var(--global-theme-color) 22%, transparent);
+}
+
+blockquote {
+  border-left-width: 3px;
+  background: var(--global-code-bg-color);
+  font-family: var(--site-serif);
+}
