@@ -1,3 +1,8 @@
+---
+name: al-folio-v1-migration
+description: Use this skill when a user asks to migrate an existing customized al-folio fork to v1.x and audit local overrides.
+---
+
 # al-folio v1 Migration
 
 Use this skill when a user asks an agent to migrate an existing customized al-folio fork to v1.x.
