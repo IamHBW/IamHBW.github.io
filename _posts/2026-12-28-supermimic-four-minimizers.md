@@ -4,7 +4,7 @@ title: "Thoughts on SuperMimic (3): Which Optimum Is the World Model Converging 
 title_zh: "对supermimic的思考（3）：世界模型到底在逼近哪个最优解？"
 date: 2026-12-28 11:45:00+0800
 description: "Tracing four world-model optima (replay-buffer fit, on-policy rollout prediction, policy-gradient estimation, and actual policy improvement) and where each equality breaks."
-description_zh: "围绕四个世界模型最优解之间的等号链条，拆解 replay buffer 拟合、当前策略预测、策略梯度估计与真实收益提升何以分离。"
+description_zh: "围绕四个世界模型最优解之间的等式链条，分析 replay buffer 拟合、当前策略预测、策略梯度估计与真实收益提升何以分离。"
 tags: [world-models, robotics, supermimic]
 categories: []
 related_posts: true
@@ -241,9 +241,9 @@ Moderate damping of contact spikes does not necessarily hurt control, whereas sy
 
 <div class="lang-zh" lang="zh-CN" markdown="1">
 
-前两篇分别拆了两个局部问题：位置监督如何通过积分算子拉回速度误差的度量，以及 8 步自回归 rollout 如何通过动力学 Jacobian 重塑单步误差的权重。顺着这两篇往下追，会碰到更直接的问题：在 [SuperMimic](https://arxiv.org/abs/2610.28480) 里，世界模型是在 replay buffer 的 8 步开环轨迹上训练的，但真正用的时候，要沿着当前策略展开 32 步闭环轨迹并反传策略梯度。这样训出来的世界模型，到底在逼近哪个最优解？
+前两篇分别讨论了两个局部问题：位置监督如何通过积分算子拉回速度误差的度量，以及 8 步自回归 rollout 如何通过动力学 Jacobian 重塑单步误差的权重。沿着这一思路继续深入，会面临一个更直接的问题：在 [SuperMimic](https://arxiv.org/abs/2610.28480) 中，世界模型是在 replay buffer 的 8 步开环轨迹上训练的，但实际使用时，需要沿着当前策略展开 32 步闭环轨迹并反向传播策略梯度。这样训练出来的世界模型，到底在逼近哪个最优解？
 
-可以把四个目标摆在一起看：
+可以将这四个目标并列对照：
 
 | Minimizer                   | 希望 WM 在什么意义下最优               |
 | :-------------------------- | :------------------------------------- |
@@ -252,25 +252,25 @@ Moderate damping of contact spikes does not necessarily hurt control, whereas sy
 | $$\omega_{\text{grad}}^*$$  | 策略梯度估计误差最小                   |
 | $$\omega_{\text{ctrl}}^*$$  | 更新 policy 后真实收益提升最大         |
 
-问题可以浓缩成下面这一串等号：
+核心问题可以归结为下面这组等式：
 
 $$
 \omega_{\text{train}}^* \stackrel{?}{=} \omega_{\text{pred}}^* \stackrel{?}{=} \omega_{\text{grad}}^* \stackrel{?}{=} \omega_{\text{ctrl}}^*
 $$
 
-当然，如果真实动力学 $$F$$ 就在模型函数族 $$\mathcal{F}$$ 里，系统确定且完全可观测，数据覆盖所有局部邻域，优化也完全精确，那么 $$f_{\omega^*} = F$$ 会把所有预测误差压到零，所有 Jacobian 也一并对齐，四个最优解可以重合。一旦模型容量有限、动力学存在失配、数据又随策略在线变化，这几个等号就会因为不同的原因逐一断开。
+当然，如果真实动力学 $$F$$ 就在模型函数族 $$\mathcal{F}$$ 中，系统确定且完全可观测，数据覆盖所有局部邻域，优化也完全精确，那么 $$f_{\omega^*} = F$$ 会使所有预测误差归零，所有 Jacobian 也随之完全一致，四个最优解可以重合。一旦模型容量有限、动力学存在失配、数据又随策略在线变化，这几个等式就会出于不同原因不再成立。
 
 ## $$\omega_{\text{train}}^* \stackrel{?}{=} \omega_{\text{pred}}^*$$：从 buffer 拟合到当前策略轨迹
 
-比较 $$\omega_{\text{train}}^*$$ 和 $$\omega_{\text{pred}}^*$$ 之前，先得确认一件事：实际训练得到的 $$\omega_t$$，本身有没有收敛到 $$\omega_{\text{train}}^*$$？
+在比较 $$\omega_{\text{train}}^*$$ 和 $$\omega_{\text{pred}}^*$$ 之前，首先需要确认一件事：实际训练得到的 $$\omega_t$$，本身是否已经收敛到 $$\omega_{\text{train}}^*$$？
 
-在线训练里，预测损失分三层：
+在线训练中，预测损失可分为三层：
 
-1. 目标轨迹分布 $$P$$ 上的期望损失 $$L(\omega) = \mathbb{E}_{\tau \sim P}[\ell(\omega; \tau)]$$（比如当前策略在仿真器里跑出来的轨迹分布）；
+1. 目标轨迹分布 $$P$$ 上的期望损失 $$L(\omega) = \mathbb{E}_{\tau \sim P}[\ell(\omega; \tau)]$$（例如当前策略在仿真器中生成的轨迹分布）；
 2. Replay buffer $$\mathcal{B}$$ 上的经验损失 $$L_{\mathcal{B}}(\omega)$$；
-3. 实际拿去 `loss.backward()` 的 mini-batch loss $$\hat{L}_B(\omega) = \frac{1}{B}\sum_{i=1}^B \ell(\omega; \tau_{I_i})$$。
+3. 实际传入 `loss.backward()` 的 mini-batch loss $$\hat{L}_B(\omega) = \frac{1}{B}\sum_{i=1}^B \ell(\omega; \tau_{I_i})$$。
 
-在固定 buffer、独立有放回均匀采样的条件下，$$\hat{L}_B(\omega)$$ 和原始随机梯度 $$\hat{g}_B$$ 都是 $$L_{\mathcal{B}}(\omega)$$ 及其真实梯度 $$g = \nabla_\omega L_{\mathcal{B}}(\omega)$$ 的无偏估计。把随机梯度拆成真实梯度加上零均值噪声 $$\hat{g}_B = g + \zeta$$，其中 $$\mathbb{E}[\zeta] = 0$$、$$\operatorname{Cov}(\zeta) = \Sigma / B$$（$$\Sigma$$ 为单窗口梯度的协方差矩阵）。记 Hessian 矩阵 $$H = \nabla_\omega^2 L_{\mathcal{B}}(\omega)$$，对一步普通 SGD 更新 $$\omega' = \omega - \eta \hat{g}_B$$ 做二阶泰勒展开：
+在固定 buffer、独立有放回均匀采样的条件下，$$\hat{L}_B(\omega)$$ 和原始随机梯度 $$\hat{g}_B$$ 都是 $$L_{\mathcal{B}}(\omega)$$ 及其真实梯度 $$g = \nabla_\omega L_{\mathcal{B}}(\omega)$$ 的无偏估计。将随机梯度分解为真实梯度与零均值噪声之和 $$\hat{g}_B = g + \zeta$$，其中 $$\mathbb{E}[\zeta] = 0$$、$$\operatorname{Cov}(\zeta) = \Sigma / B$$（$$\Sigma$$ 为单窗口梯度的协方差矩阵）。记 Hessian 矩阵 $$H = \nabla_\omega^2 L_{\mathcal{B}}(\omega)$$，对一步普通 SGD 更新 $$\omega' = \omega - \eta \hat{g}_B$$ 做二阶泰勒展开：
 
 $$
 \Delta L_{\mathcal{B}} = L_{\mathcal{B}}(\omega') - L_{\mathcal{B}}(\omega) \approx -\eta g^\top \hat{g}_B + \frac{\eta^2}{2}\hat{g}_B^\top H \hat{g}_B
@@ -282,97 +282,97 @@ $$
 \mathbb{E}[\Delta L_{\mathcal{B}}] \approx -\eta \|g\|^2 + \frac{\eta^2}{2} g^\top H g + \frac{\eta^2}{2B}\operatorname{tr}(H\Sigma)
 $$
 
-增大 batch size $$B$$ 可以压低随机梯度噪声带来的曲率损耗 $$\frac{\eta^2}{2B}\operatorname{tr}(H\Sigma)$$，也能降低整个 batch 完全漏掉稀有接触事件的概率 $$(1-p)^B$$。但它缩小的只是第三层到第二层的估计误差，消不掉历史 buffer 与当前策略之间的分布偏差。此外，工程实现里的细节也会改写实际目标函数：比如先按环境均匀抽样、再在环境内抽窗口，会让频繁 reset、合法窗口少的环境获得更高的单窗口权重；全局梯度裁剪 $$C(g) = g / \max(1, \|g\|)$$ 是非线性操作，一般有 $$\mathbb{E}[C(\hat{g}_B)] \neq C(\mathbb{E}[\hat{g}_B])$$，原始梯度无偏并不意味着平均更新方向无偏。
+增大 batch size $$B$$ 可以减小随机梯度噪声带来的曲率损耗 $$\frac{\eta^2}{2B}\operatorname{tr}(H\Sigma)$$，也能降低单个 batch 未采样到稀有接触事件的概率 $$(1-p)^B$$。但它仅能缩小第三层到第二层的估计误差，无法消除历史 buffer 与当前策略之间的分布偏差。此外，工程实现细节同样会改变实际优化目标：例如先按环境均匀抽样、再在环境内抽取窗口，会使频繁 reset、合法窗口较少的环境获得更高的单窗口权重；全局梯度裁剪 $$C(g) = g / \max(1, \|g\|)$$ 属于非线性操作，一般有 $$\mathbb{E}[C(\hat{g}_B)] \neq C(\mathbb{E}[\hat{g}_B])$$，原始梯度无偏并不意味着平均更新方向无偏。
 
-更麻烦的是，策略每更新一次，buffer 分布就会变一次，$$\omega_{\text{train}, t}^*$$ 本身在移动。记参数跟踪误差为 $$\Delta\omega_t = \omega_t - \omega_{\text{train}, t}^*$$，在局部二次近似下，每轮做 $$M$$ 次梯度下降近似满足：
+更麻烦的是，策略每次更新都会改变 buffer 的数据分布，$$\omega_{\text{train}, t}^*$$ 本身也在随之变化。记参数跟踪误差为 $$\Delta\omega_t = \omega_t - \omega_{\text{train}, t}^*$$，在局部二次近似下，每轮执行 $$M$$ 次梯度下降近似满足：
 
 $$
 \Delta\omega_{t+1} \approx \underbrace{(I - \eta H_t)^M \Delta\omega_t}_{\text{优化残差}} - \underbrace{(\omega_{\text{train}, t+1}^* - \omega_{\text{train}, t}^*)}_{\text{目标漂移}} + \underbrace{\xi_t}_{\text{随机梯度噪声}}
 $$
 
-世界模型和策略组成了一个双时间尺度（two-timescale）的耦合跟踪系统。如果 WM 适应速度跟不上策略引起的分布漂移，即使一直在训，$$\omega_t$$ 也可能长期拖着跟踪误差。调参时还有一个容易忽略的调度耦合：设每次环境步从 $$N$$ 个并行环境采集 $$N$$ 条新转移，每次完整学习周期执行 $$M$$ 次 WM 更新（每个 batch 取 $$B$$ 个长度为 $$K$$ 的窗口，即一次周期消耗 $$MBK$$ 条转移）和 1 次 Actor 更新。如果调度器固定 replay ratio $$R$$（每条新采集转移对应的 WM 训练转移数），那么每轮采集对应的完整学习周期数是：
+世界模型和策略构成了一个双时间尺度（two-timescale）的耦合跟踪系统。如果 WM 的适应速度跟不上策略引起的分布漂移，即使持续训练，$$\omega_t$$ 也可能长期存在跟踪误差。调参时还有一个容易忽略的调度耦合：设每次环境步从 $$N$$ 个并行环境采集 $$N$$ 条新转移，每次完整学习周期执行 $$M$$ 次 WM 更新（每个 batch 采样 $$B$$ 个长度为 $$K$$ 的窗口，即一次周期消耗 $$MBK$$ 条转移）和 1 次 Actor 更新。如果调度器固定 replay ratio $$R$$（每条新采集转移对应的 WM 训练转移数），那么每轮采集对应的完整学习周期数是：
 
 $$
 U = \frac{NR}{MBK}
 $$
 
-由于每个完整周期里 WM 更新 $$M$$ 次、Actor 更新 1 次，换算到单位采集步的各自更新次数就是：
+由于每个完整周期中 WM 更新 $$M$$ 次、Actor 更新 1 次，换算到单位采集步的各自更新次数为：
 
 $$
 U_{\text{WM}} = U \cdot M = \frac{NR}{BK}, \qquad U_{\text{actor}} = U = \frac{NR}{MBK}
 $$
 
-在 $$U_{\text{WM}}$$ 里 $$M$$ 乘上去后和分母约掉了，但在 $$U_{\text{actor}}$$ 里 $$M$$ 依然留在分母上。因此固定 $$R$$ 时把 $$M$$ 翻倍，WM 的总更新次数不变，Actor 的总更新次数却直接减半；把 $$B$$ 翻倍而不调 $$R$$，则 WM 和 Actor 的总更新次数都会减半。不注意这个耦合，很容易把调度变化误判成 WM 过拟合或欠拟合。
+在 $$U_{\text{WM}}$$ 的表达式中，因子 $$M$$ 与分母相消，而在 $$U_{\text{actor}}$$ 中 $$M$$ 仍保留在分母上。因此固定 $$R$$ 时将 $$M$$ 翻倍，WM 的总更新次数不变，Actor 的总更新次数却直接减半；将 $$B$$ 翻倍而保持 $$R$$ 不变，则 WM 和 Actor 的总更新次数都会减半。若忽略这一耦合，很容易将调度变化带来的影响误判为 WM 过拟合或欠拟合。
 
-退一步讲，哪怕优化完全充分、buffer 也没有滞后，$$\omega_{\text{train}}^*$$ 和 $$\omega_{\text{pred}}^*$$ 之间仍然隔着两层结构性差异。
+退一步讲，哪怕优化完全充分、buffer 也没有滞后，$$\omega_{\text{train}}^*$$ 和 $$\omega_{\text{pred}}^*$$ 之间仍存在两项结构性差异。
 
 ### 开环与闭环的差异
 
-训练 WM 时喂的是 buffer 里记录下来的动作：
+训练 WM 时输入的是 buffer 中记录的历史动作：
 
 $$
 \hat{s}_{t+1} = f_\omega(\hat{s}_t, a_t^{\text{buffer}})
 $$
 
-而训练策略时，动作是当前策略根据模型自己预测出的状态实时算出来的：
+而在训练策略时，动作是由当前策略根据模型自身预测的状态实时生成的：
 
 $$
 \hat{s}_{t+1} = f_\omega(\hat{s}_t, \pi_\theta(\hat{s}_t))
 $$
 
-记状态预测误差为 $$e_t = \hat{s}_t - s_t$$，动作偏差为 $$\Delta a_t = \hat{a}_t - a_t$$，单步局部建模误差为 $$\delta_t = f_\omega(s_t, a_t) - F(s_t, a_t)$$。沿真实轨迹一阶线性化，令 $$A_t = \frac{\partial f_\omega}{\partial s}$$、$$B_t = \frac{\partial f_\omega}{\partial a}$$、$$K_t = \frac{\partial \pi_\theta}{\partial s}$$，有：
+记状态预测误差为 $$e_t = \hat{s}_t - s_t$$，动作偏差为 $$\Delta a_t = \hat{a}_t - a_t$$，单步局部建模误差为 $$\delta_t = f_\omega(s_t, a_t) - F(s_t, a_t)$$。沿真实轨迹一阶线性化，令 $$A_t = \frac{\partial f_\omega}{\partial s}$$、$$B_t = \frac{\partial f_\omega}{\partial a}$$、$$K_t = \frac{\partial \pi_\theta}{\partial s}$$，可得：
 
 $$
 e_{t+1} \approx A_t e_t + B_t \Delta a_t + \delta_t
 $$
 
-开环 rollout 中，世界模型和真实仿真器执行的是同一条记录下来的动作序列 $$a_t^{\text{buffer}}$$，所以 $$\Delta a_t = 0$$，含 $$B_t$$ 的那一项直接为零，误差按 $$e_{t+1} \approx A_t e_t + \delta_t$$ 传播。闭环 rollout 中，前一步的状态误差 $$e_t$$ 会经由策略产生动作偏差 $$\Delta a_t = \pi_\theta(\hat{s}_t) - \pi_\theta(s_t) \approx K_t e_t$$，代入上式就变成了 $$e_{t+1} \approx (A_t + B_t K_t)e_t + \delta_t$$。就算把 WM 训练窗口拉长到和策略 rollout 一样长，这个闭环反馈项依然存在。
+在开环 rollout 中，世界模型和真实仿真器执行的是同一条记录下来的动作序列 $$a_t^{\text{buffer}}$$，因此 $$\Delta a_t = 0$$，含 $$B_t$$ 的项直接为零，误差按 $$e_{t+1} \approx A_t e_t + \delta_t$$ 传播。在闭环 rollout 中，前一步的状态误差 $$e_t$$ 会经由策略转化为动作偏差 $$\Delta a_t = \pi_\theta(\hat{s}_t) - \pi_\theta(s_t) \approx K_t e_t$$，代入上式便得到 $$e_{t+1} \approx (A_t + B_t K_t)e_t + \delta_t$$。即便将 WM 训练窗口扩展至与策略 rollout 相同的长度，这一闭环反馈项依然存在。
 
 ### 窗口长度错配与模型失配
 
-SuperMimic 训练 WM 用的是 $$k = 8$$ 步，而策略想象展开的是 $$H = 32$$ 步。论文 §3.3 观察到自回归训练能让长程 rollout 保持稳定，但 rollout 稳定不等于预测准确或无偏，模型完全可以稳定地留在一条错误轨迹上。
+SuperMimic 训练 WM 采用 $$k = 8$$ 步，而策略想象展开的是 $$H = 32$$ 步。论文 §3.3 观察到自回归训练能让长程 rollout 保持稳定，但 rollout 稳定并不意味着预测准确或无偏，模型完全可能稳定地沿着一条错误轨迹演化。
 
-只要环境带随机性或部分可观测，哪怕单步条件期望学得完全精确，多步复合也未必无偏，因为非线性系统里一般有 $$\mathbb{E}[F(X)] \neq F(\mathbb{E}[X])$$。比如 $$s_{t+1} = s_t^2 + \epsilon_t$$（$$\epsilon_t$$ 均值为 0、方差为 $$\sigma^2$$），最优单步模型 $$f^*(s) = s^2$$ 复合两次得到 $$s^4$$，而真实两步条件期望是 $$s^4 + \sigma^2$$。
+只要环境具有随机性或部分可观测性，即便单步条件期望拟合得完全精确，多步复合也未必无偏，因为在非线性系统中一般有 $$\mathbb{E}[F(X)] \neq F(\mathbb{E}[X])$$。例如 $$s_{t+1} = s_t^2 + \epsilon_t$$（$$\epsilon_t$$ 均值为 0、方差为 $$\sigma^2$$），最优单步模型 $$f^*(s) = s^2$$ 复合两次得到 $$s^4$$，而真实两步条件期望是 $$s^4 + \sigma^2$$。
 
-一旦再叠加模型失配（真实动力学不在模型函数族内），改变训练窗口 $$k$$ 连 minimizer 本身都会变。这也接回上一篇里的 pullback metric：一阶展开下，$$k$$ 步损失写作 $$\mathcal{L}_k \approx \mathbb{E}[\delta^\top G_k \delta]$$，其中 $$G_k = M_k^\top M_k$$ 由动力学 Jacobian 拼成。因为 $$G_k$$ 自己也依赖参数 $$\omega$$，求导会出现两项：
+一旦再叠加模型失配（真实动力学不在模型函数族内），改变训练窗口 $$k$$ 会使最优解本身发生变化。这与上一篇讨论的 pullback metric 直接呼应：一阶展开下，$$k$$ 步损失写作 $$\mathcal{L}_k \approx \mathbb{E}[\delta^\top G_k \delta]$$，其中 $$G_k = M_k^\top M_k$$ 由动力学 Jacobian 构成。由于 $$G_k$$ 同样依赖参数 $$\omega$$，求导会出现两项：
 
 $$
 \frac{\partial \mathcal{L}_k}{\partial \omega_i} \approx 2\delta^\top G_k \frac{\partial \delta}{\partial \omega_i} + \delta^\top \frac{\partial G_k}{\partial \omega_i}\delta
 $$
 
-优化器可以通过两条路压低多步 loss：把局部动力学学准（减小 $$\delta$$），或者修改 $$G_k$$ 让误差更快衰减。模型容量不够时，多步监督很可能诱导模型学出人工阻尼，而不是真实物理系统的稳定性。（[Somalwar 等人（2026）](https://arxiv.org/abs/2603.23465)在线性系统理论分析里也给出了类似结论：模型设定正确时单步监督的渐近统计效率更高，而在部分可观测导致失配时，多步自回归才可能降低渐近预测偏差。）
+优化器可以通过两种途径降低多步 loss：提高局部动力学的拟合精度（减小 $$\delta$$），或者调整 $$G_k$$ 使历史误差更快衰减。在模型容量受限时，多步监督可能促使模型引入人工阻尼，而不是还原真实物理系统的稳定性。（[Somalwar 等人（2026）](https://arxiv.org/abs/2603.23465)在线性系统理论分析中也给出了类似结论：模型设定正确时单步监督的渐近统计效率更高，而在部分可观测导致失配时，多步自回归才可能降低渐近预测偏差。）
 
-看一个能解析求解的线性例子，能直接看到窗口变化怎样改写最优解。设真实动力学带阻尼：
+通过一个可解析求解的线性例子，可以直观看到窗口长度如何改变最优解。设真实动力学带有阻尼：
 
 $$
 s_{t+1} = 0.8 s_t + a_t
 $$
 
-而受结构限制，世界模型表达不了阻尼，只能调动作增益 $$b$$：
+而受结构限制，世界模型无法表达阻尼，仅能调整动作增益 $$b$$：
 
 $$
 \hat{s}_{t+1} = \hat{s}_t + b a_t
 $$
 
-从 $$s_0 = 0$$ 出发，动作独立同分布且均值为 0、方差为 1，则 $$s_j = \sum_{i=0}^{j-1} 0.8^{j-1-i} a_i$$，$$\hat{s}_j = b \sum_{i=0}^{j-1} a_i$$。把 $$1$$ 到 $$k$$ 步的期望平方误差加起来：
+从 $$s_0 = 0$$ 出发，动作独立同分布且均值为 0、方差为 1，则 $$s_j = \sum_{i=0}^{j-1} 0.8^{j-1-i} a_i$$，$$\hat{s}_j = b \sum_{i=0}^{j-1} a_i$$。将第 1 步至第 $$k$$ 步的期望平方误差求和：
 
 $$
 \mathcal{L}_k(b) = \sum_{h=0}^{k-1} (k - h)(b - 0.8^h)^2, \qquad b_k^* = \frac{\sum_{h=0}^{k-1} (k-h)0.8^h}{\sum_{h=0}^{k-1}(k-h)}
 $$
 
-在数据无限、优化精确的条件下，最优解依然随窗口明显漂移：$$b_1^* = 1.000$$，$$b_8^* = 0.649$$，$$b_{24}^* = 0.334$$，$$b_{32}^* = 0.265$$。真实动作的影响按 $$1, 0.8, 0.64, \dots$$ 衰减，模型只能给出恒定的 $$b, b, b, \dots$$；窗口拉得越长，模型就越得把短期动作增益压小，用错误的局部物理去凑长期轨迹。
+在数据无限、优化精确的条件下，最优解依然随窗口明显偏移：$$b_1^* = 1.000$$，$$b_8^* = 0.649$$，$$b_{24}^* = 0.334$$，$$b_{32}^* = 0.265$$。真实动作的影响按 $$1, 0.8, 0.64, \dots$$ 衰减，模型只能给出恒定的 $$b, b, b, \dots$$；训练窗口越长，模型越倾向于低估短期动作增益，以牺牲局部物理准确性为代价来拟合长期轨迹。
 
-## $$\omega_{\text{pred}}^* \stackrel{?}{=} \omega_{\text{grad}}^*$$：轨迹预测准，不等于策略梯度准
+## $$\omega_{\text{pred}}^* \stackrel{?}{=} \omega_{\text{grad}}^*$$：轨迹预测准确，不等于策略梯度准确
 
-### 把训练窗口和想象窗口完全对齐，梯度方向依然可能反转
+### 即使训练窗口与想象窗口完全对齐，梯度方向依然可能反转
 
-顺着上面这个阻尼例子往下走，给策略设一个 32 步回报目标：
+沿用上述阻尼系统的设定，为策略定义一个 32 步回报目标：
 
 $$
 J = s_{32} - \frac{1}{2}a_{31}^2
 $$
 
-在 $$a_{31} = 0.45$$ 处，真实梯度是 $$\frac{\partial J}{\partial a_{31}} = 1 - 0.45 = +0.55$$，而用窗口 $$k$$ 训出来的最优世界模型给出的是 $$\frac{\partial \hat{J}}{\partial a_{31}} = b_k^* - 0.45$$。把不同窗口训出来的模型统一放到 32 步预测任务上评估：
+在 $$a_{31} = 0.45$$ 处，真实梯度是 $$\frac{\partial J}{\partial a_{31}} = 1 - 0.45 = +0.55$$，而在窗口长度 $$k$$ 下训练得到的最优世界模型给出的梯度为 $$\frac{\partial \hat{J}}{\partial a_{31}} = b_k^* - 0.45$$。将不同训练窗口得到的模型统一置于 32 步预测任务中评估：
 
 | WM 训练窗口 $$k$$ | 最优增益 $$b_k^*$$ | 32 步平均预测 MSE | $$a_{31} = 0.45$$ 处的梯度 | 方向正确？ |
 | :---------------: | :----------------: | :---------------: | :------------------------: | :--------: |
@@ -381,85 +381,85 @@ $$
 |        24         |       0.334        |       1.541       |           -0.116           |     否     |
 |        32         |       0.265        |       1.463       |           -0.185           |     否     |
 
-把训练窗口从 8 拉到 32，虽然和 32 步的策略想象窗口完全对齐、32 步预测 MSE 也降了 62%，但策略拿到的更新方向反而倒过来了。
+将训练窗口从 8 扩展至 32，虽然与 32 步的策略想象窗口完全对齐、32 步预测 MSE 也下降了 62%，但策略得到的更新方向却发生反转。
 
 ### 可辨识性与动作导数反向
 
-哪怕不存在模型失配、当前策略轨迹上的预测误差完全归零，动作梯度依然可能反向。设真实动力学为 $$F(s, a) = 0.8 s + a$$，采集策略为 $$a = \mu(s)$$，构造一个世界模型：
+哪怕不存在模型失配、当前策略轨迹上的预测误差完全归零，动作梯度依然可能反向。设真实动力学为 $$F(s, a) = 0.8 s + a$$，采集策略为 $$a = \mu(s)$$，构造如下世界模型：
 
 $$
 f(s, a) = 0.8 s + 2\mu(s) - a
 $$
 
-在策略 $$\mu$$ 产生的任何一条轨迹上，都有 $$f(s, \mu(s)) = 0.8 s + \mu(s) = F(s, \mu(s))$$，于是 $$\mathcal{L}_1 = \mathcal{L}_8 = \mathcal{L}_{32} = 0$$。但真实动作导数是 $$\frac{\partial F}{\partial a} = +1$$，模型给出的却是 $$\frac{\partial f}{\partial a} = -1$$。即使在最简单的一维函数上，值误差也管不住导数误差：$$\hat{f}(a) = a + \epsilon \sin(ka)$$ 的预测误差处处不超过 $$\epsilon$$，导数误差 $$\lvert \hat{f}'(a) - f'(a) \rvert = \lvert \epsilon k \cos(ka) \rvert$$ 却可以随 $$k$$ 任意放大。
+在策略 $$\mu$$ 生成的任意轨迹上，均有 $$f(s, \mu(s)) = 0.8 s + \mu(s) = F(s, \mu(s))$$，于是 $$\mathcal{L}_1 = \mathcal{L}_8 = \mathcal{L}_{32} = 0$$。但真实动作导数为 $$\frac{\partial F}{\partial a} = +1$$，模型给出的却是 $$\frac{\partial f}{\partial a} = -1$$。即使在最简单的一维函数上，函数值误差也无法约束导数误差：$$\hat{f}(a) = a + \epsilon \sin(ka)$$ 的预测误差处处不超过 $$\epsilon$$，导数误差 $$\lvert \hat{f}'(a) - f'(a) \rvert = \lvert \epsilon k \cos(ka) \rvert$$ 却可以随 $$k$$ 任意放大。
 
-这也解释了 SuperMimic（§3.1）在采集数据时往动作里加探索噪声、并用实际执行的带噪动作监督 WM 的另一个作用。令 $$a = a_0 + \epsilon$$，其中 $$a_0 = \mu(s)$$、$$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$，记误差 $$e(a) = f(s, a) - F(s, a)$$，在 $$a_0$$ 附近一阶展开：
+这也解释了 SuperMimic（§3.1）在采集数据时为动作加入探索噪声、并用实际执行的带噪动作监督 WM 的另一个作用。令 $$a = a_0 + \epsilon$$，其中 $$a_0 = \mu(s)$$、$$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$，记误差 $$e(a) = f(s, a) - F(s, a)$$，在 $$a_0$$ 附近一阶展开：
 
 $$
 \mathbb{E}_\epsilon \|e(a_0 + \epsilon)\|^2 \approx \|f - F\|^2 + \sigma^2 \left\|\frac{\partial f}{\partial a} - \frac{\partial F}{\partial a}\right\|_F^2
 $$
 
-在局部光滑且标称预测误差较小时，动作探索噪声相当于隐式加了一项以 $$\sigma^2$$ 为权重的动作 Jacobian 监督。SuperMimic 原文把加噪解释为拓宽动作覆盖；从一阶展开看，它同时也在局部帮世界模型辨识动作导数。
+在局部光滑且标称预测误差较小时，动作探索噪声相当于隐式引入了一项以 $$\sigma^2$$ 为权重的动作 Jacobian 监督。SuperMimic 原文将加噪解释为拓宽动作覆盖；从一阶展开来看，它同时也在局部帮助世界模型辨识动作导数。
 
 ### 回报匹配与梯度匹配之间还差一层
 
-在 BPTT 里，动作梯度是一个 Vector-Jacobian Product：
+在 BPTT 中，动作梯度是一个 Vector-Jacobian Product：
 
 $$
 \nabla_{a_t} J_{\text{future}} = B_t^\top \lambda_{t+1}, \qquad \lambda_{t+1} = \nabla_{s_{t+1}} J_{\text{future}}
 $$
 
-任何与 adjoint $$\lambda_{t+1}$$ 正交的 Jacobian 误差 $$\Delta B_t$$ 都不会影响策略更新。顺着前两篇的度量视角，一个很自然的想法是用回报对轨迹的敏感度 $$q = \nabla_{\mathcal{T}} J \in \mathbb{R}^d$$ 来给轨迹预测误差 $$e = \hat{\mathcal{T}} - \mathcal{T} \in \mathbb{R}^d$$ 加权。一阶展开 $$\hat{J} - J \approx q^\top e$$，再代入 $$e \approx M_k \delta$$，得到：
+任何与 adjoint $$\lambda_{t+1}$$ 正交的 Jacobian 误差 $$\Delta B_t$$ 都不会影响策略更新。延续前两篇的度量视角，一个很自然的想法是用回报对轨迹的敏感度 $$q = \nabla_{\mathcal{T}} J \in \mathbb{R}^d$$ 来对轨迹预测误差 $$e = \hat{\mathcal{T}} - \mathcal{T} \in \mathbb{R}^d$$ 加权。一阶展开 $$\hat{J} - J \approx q^\top e$$，再代入 $$e \approx M_k \delta$$，得到：
 
 $$
 (\hat{J} - J)^2 \approx (q^\top e)^2 = e^\top (q q^\top) e \approx \delta^\top M_k^\top (q q^\top) M_k \delta
 $$
 
-问题在于，$$(q^\top e)^2$$ 只惩罚误差向量 $$e$$ 在 $$q$$ 这一个方向上的投影（等价地说，度量矩阵 $$q q^\top$$ 的秩至多为 1），与 $$q$$ 正交的整个 $$(d-1)$$ 维子空间里的误差都满足 $$q^\top e = 0$$，完全不受惩罚。于是不同分量上的巨大误差可以互相抵消、把损失凑成零：比如 $$q = [1, 1]^\top$$ 时，$$e = [100, -100]^\top$$ 的损失依然是 0，但此时预测轨迹早就偏离到一阶展开失效的地方了。[VaGraM](https://arxiv.org/abs/2204.01464)（ICLR 2022）用 Cauchy-Schwarz 不等式把这个内积平方放缩成一个对角上界：
+问题在于，$$(q^\top e)^2$$ 只惩罚误差向量 $$e$$ 在 $$q$$ 这一个方向上的投影（等价地说，度量矩阵 $$q q^\top$$ 的秩至多为 1），与 $$q$$ 正交的整个 $$(d-1)$$ 维子空间内的误差都满足 $$q^\top e = 0$$，完全不受约束。于是不同分量上的巨大误差可以互相抵消、使损失归零：例如 $$q = [1, 1]^\top$$ 时，$$e = [100, -100]^\top$$ 的损失依然是 0，但此时预测轨迹早已偏离至一阶展开失效的区域。[VaGraM](https://arxiv.org/abs/2204.01464)（ICLR 2022）用 Cauchy-Schwarz 不等式将这一内积平方放缩为对角上界：
 
 $$
 (q^\top e)^2 = \left(\sum_{i=1}^d q_i e_i\right)^2 \le d \sum_{i=1}^d q_i^2 e_i^2 = d\, e^\top \mathrm{diag}(q \odot q)\, e
 $$
 
-直接优化右边的对角加权，就能消掉分量之间的交叉项 $$q_i q_j e_i e_j$$（$$i \neq j$$），避免误差互相抵消。2026 年一篇结合[可微 MPC 的工作](https://openreview.net/forum?id=QhrxhlTuPt)也把类似的敏感度加权推广到了多步展开上，并证明随状态变化的权重明显优于全局平均权重，在模型容量受限时收益最突出。
+直接优化右侧的对角加权，就能消除分量之间的交叉项 $$q_i q_j e_i e_j$$（$$i \neq j$$），避免误差互相抵消。2026 年一篇结合[可微 MPC 的工作](https://openreview.net/forum?id=QhrxhlTuPt)也将类似的敏感度加权推广到了多步展开中，并证明随状态变化的权重明显优于全局平均权重，在模型容量受限时收益最为突出。
 
-但对于 SuperMimic 这类直接做 BPTT 的世界模型，这种加权解决的仍是回报值匹配 $$\lvert \hat{J} - J \rvert^2$$，距离梯度匹配 $$\|\nabla_a \hat{J} - \nabla_a J\|^2$$ 还差一层。拿操作和模仿任务里常见的指数 tracking reward 来看（$$\theta$$ 为跟踪偏差）：
+但对于 SuperMimic 这类直接做 BPTT 的世界模型，这种加权解决的仍是回报值匹配 $$\lvert \hat{J} - J \rvert^2$$，距离梯度匹配 $$\|\nabla_a \hat{J} - \nabla_a J\|^2$$ 还差一层。以操作和模仿任务中常见的指数 tracking reward 为例（$$\theta$$ 为跟踪偏差）：
 
 $$
 r(\theta) = \exp\left(-\frac{\theta^2}{\sigma^2}\right), \qquad r'(\theta) = -\frac{2\theta}{\sigma^2}\exp\left(-\frac{\theta^2}{\sigma^2}\right)
 $$
 
-假设真实偏差是 $$\theta$$，世界模型预测出的偏差带有一点误差 $$\hat{\theta} = \theta + e_\theta$$。做 BPTT 时，奖励梯度是在模型预测的 $$\hat{\theta}$$ 处算出来的。对回报值和回报梯度分别做一阶展开：
+假设真实偏差为 $$\theta$$，世界模型预测出的偏差存在误差 $$\hat{\theta} = \theta + e_\theta$$。执行 BPTT 时，奖励梯度是在模型预测的 $$\hat{\theta}$$ 处计算的。对回报值和回报梯度分别做一阶展开：
 
 $$
 r(\hat{\theta}) - r(\theta) \approx r'(\theta)\,e_\theta, \qquad r'(\hat{\theta}) - r'(\theta) \approx r''(\theta)\,e_\theta
 $$
 
-可以看到，回报值的预测误差由一阶导 $$r'(\theta)$$ 放大，而反传给策略的纠偏梯度误差则由二阶导（曲率）$$r''(\theta)$$ 放大。在跟踪很准的地方（$$\theta \to 0$$），一阶导 $$q = r'(\theta) \to 0$$，回报梯度加权在那里几乎不给监督权重；可此时二阶曲率 $$r''(0) = -\frac{2}{\sigma^2}$$ 反而达到最大，哪怕很小的状态预测误差 $$e_\theta$$，也会算出一个非零甚至反向的梯度 $$r'(\hat{\theta}) \approx -\frac{2}{\sigma^2}e_\theta$$，把策略往错方向推。
+可以看到，回报值的预测误差由一阶导 $$r'(\theta)$$ 放大，而反向传播给策略的纠偏梯度误差则由二阶导（曲率）$$r''(\theta)$$ 放大。在跟踪精度很高的区域（$$\theta \to 0$$），一阶导 $$q = r'(\theta) \to 0$$，回报梯度加权在该区域几乎不分配监督权重；可此时二阶曲率 $$r''(0) = -\frac{2}{\sigma^2}$$ 反而达到最大，哪怕很小的状态预测误差 $$e_\theta$$，也会产生非零甚至反向的梯度 $$r'(\hat{\theta}) \approx -\frac{2}{\sigma^2}e_\theta$$，引导策略向错误方向更新。
 
-## $$\omega_{\text{grad}}^* \stackrel{?}{=} \omega_{\text{ctrl}}^*$$：梯度估计准，不等于策略提升最大
+## $$\omega_{\text{grad}}^* \stackrel{?}{=} \omega_{\text{ctrl}}^*$$：梯度估计准确，不等于策略提升最大
 
-记真实策略梯度为 $$g = \nabla_\theta J_{\text{sim}}(\theta)$$，世界模型给出的策略梯度为 $$\hat{g} = \nabla_\theta J_{\text{WM}}(\theta)$$，两者夹角为 $$\phi$$。沿 $$\hat{g}$$ 走一小步 $$\theta' = \theta + \alpha \hat{g}$$，在局部光滑区域内对 $$J_{\text{sim}}$$ 在 $$\theta$$ 处做一阶泰勒展开：
+记真实策略梯度为 $$g = \nabla_\theta J_{\text{sim}}(\theta)$$，世界模型给出的策略梯度为 $$\hat{g} = \nabla_\theta J_{\text{WM}}(\theta)$$，两者夹角为 $$\phi$$。沿 $$\hat{g}$$ 更新一小步 $$\theta' = \theta + \alpha \hat{g}$$，在局部光滑区域内对 $$J_{\text{sim}}$$ 在 $$\theta$$ 处做一阶泰勒展开：
 
 $$
 \Delta J_{\text{sim}} = J_{\text{sim}}(\theta + \alpha \hat{g}) - J_{\text{sim}}(\theta) \approx \nabla_\theta J_{\text{sim}}(\theta)^\top (\theta' - \theta) = \alpha g^\top \hat{g} = \alpha \|g\| \|\hat{g}\| \cos\phi
 $$
 
-梯度完全无偏（$$\hat{g} = g$$）能保证上升，但并非必要条件。一个有偏、但余弦相似度够高的方向照样能带来接近满额的收益提升；在接触密集的动力学里，真实解析梯度在接触切换处容易出现尖峰，世界模型略微平滑过的梯度在有限步长下反而可能更稳。
+梯度完全无偏（$$\hat{g} = g$$）能够保证回报上升，但并非必要条件。一个有偏、但余弦相似度足够高的方向同样能带来接近满额的收益提升；在接触密集的动力学中，真实解析梯度在接触切换处容易出现尖峰，世界模型略微平滑过的梯度在有限步长下反而可能更稳定。
 
 [$$\nabla$$Mimic](https://arxiv.org/abs/2610.41654)（§4、§7.2 与 Appendix I）给出了几组实测数据：
 
-- 固定同一条轨迹（排除前向 rollout 漂移），训练良好的世界模型与解析仿真器动作梯度的中位数余弦相似度能到 0.90–0.91，在最小的 10% 梯度上甚至有 0.96–0.98；但在最大的 0.1% 极端梯度上，余弦相似度掉到 0.39–0.67，模长也被压低到真实梯度的 0.35–0.43。
-- 实际沿 WM 梯度更新一步（§7.2，采用训练充分的 InstantTrack 世界模型，余弦中位数 0.76–0.88，98%–99% 样本方向正相关），在相同步长约束（0.03 rad RMS）下，WM 方向拿到的真实回报提升可以达到解析梯度的 95%–97%。
+- 固定同一条轨迹（排除前向 rollout 漂移），训练良好的世界模型与解析仿真器动作梯度的中位数余弦相似度可达 0.90–0.91，在最小的 10% 梯度上甚至有 0.96–0.98；但在最大的 0.1% 极端梯度上，余弦相似度降至 0.39–0.67，模长也被压缩至真实梯度的 0.35–0.43。
+- 实际沿 WM 梯度更新一步（§7.2，采用训练充分的 InstantTrack 世界模型，余弦中位数 0.76–0.88，98%–99% 样本方向正相关），在相同步长约束（0.03 rad RMS）下，沿 WM 梯度方向获得的真实回报提升可达解析梯度的 95%–97%。
 - 反过来，如果世界模型本身较弱（Appendix I），训练早期余弦中位数只有 0.08，后期也只有 0.40–0.47，13%–30% 的样本甚至方向相反，策略学习就会明显受损。
 
-换句话说，温和地压低极端接触梯度尖峰未必损害控制，系统性的方向偏差才会直接破坏策略更新。
+换句话说，适度平滑极端接触梯度尖峰未必损害控制，系统性的方向偏差才会直接破坏策略更新。
 
 ## 小结
 
-1. 怀疑目标函数之前，先看优化有没有追上（$$\omega_t$$ vs. $$\omega_{\text{train}}^*$$）：冻结策略和 buffer 继续训练 WM，检查独立 episode 上的训练与验证损失是否还能下降；调整 batch size 或每轮更新次数时，留意固定 replay ratio 下可能连带压缩 Actor 更新次数。
-2. buffer 拟合得好，不自动等于当前策略的闭环预测准（$$\omega_{\text{train}}^* \neq \omega_{\text{pred}}^*$$）：分布偏移、开环与闭环反馈差异（$$A_t$$ vs. $$A_t + B_t K_t$$）以及模型失配下的窗口漂移都会把两者拉开，rollout 稳定也不代表准确或无偏。
-3. 轨迹预测准、甚至回报预测准，都不保证策略梯度对（$$\omega_{\text{pred}}^* \neq \omega_{\text{grad}}^*$$）：动作导数需要靠探索噪声等局部激励来辨识；存在失配时，拉长训练窗口对齐想象步数仍可能让梯度反向；回报梯度加权跟着一阶导 $$r'$$ 走，容易漏掉 $$r' \approx 0$$ 但二阶曲率 $$r''$$ 最大的精确跟踪区域。
-4. 策略更新看的是方向对不对，未必需要梯度零误差（$$\omega_{\text{grad}}^* \neq \omega_{\text{ctrl}}^*$$）：温和压低极端接触梯度尖峰通常影响不大，系统性方向偏差才会破坏学习。检验 WM 梯度方向不需要可微仿真器，取归一化动作梯度 $$d = g_{\text{WM}} / \|g_{\text{WM}}\|$$，从同一真实状态多跑两条微扰序列 $$a^\pm = a \pm \epsilon d$$，计算 $$D_{\text{sim}} = \frac{J_{\text{sim}}(a^+) - J_{\text{sim}}(a^-)}{2\epsilon} \approx \nabla_a J_{\text{sim}}^\top d$$ 即可。在手内旋转等接触密集任务里，把这个指标按接触阶段（稳定抓握、滑动、脱离、新接触建立、换指）拆开统计，比看整体 MSE 更容易暴露关键帧里的反向梯度。
+1. 怀疑目标函数之前，应先确认优化是否收敛（$$\omega_t$$ vs. $$\omega_{\text{train}}^*$$）：冻结策略和 buffer 继续训练 WM，检查独立 episode 上的训练与验证损失是否还能下降；调整 batch size 或每轮更新次数时，留意固定 replay ratio 下可能连带减少 Actor 的更新次数。
+2. buffer 拟合良好，并不自动意味着当前策略的闭环预测准确（$$\omega_{\text{train}}^* \neq \omega_{\text{pred}}^*$$）：分布偏移、开环与闭环反馈差异（$$A_t$$ vs. $$A_t + B_t K_t$$）以及模型失配下的窗口漂移都会导致两者分离，rollout 稳定也不代表准确或无偏。
+3. 轨迹预测准确、乃至回报预测准确，都不能保证策略梯度正确（$$\omega_{\text{pred}}^* \neq \omega_{\text{grad}}^*$$）：动作导数需要借助探索噪声等局部激励来辨识；存在模型失配时，将训练窗口扩展至与想象步数一致仍可能使梯度反向；回报梯度加权依赖一阶导 $$r'$$，容易忽略 $$r' \approx 0$$ 但二阶曲率 $$r''$$ 最大的精确跟踪区域。
+4. 策略改进更依赖更新方向是否一致，未必需要梯度零误差（$$\omega_{\text{grad}}^* \neq \omega_{\text{ctrl}}^*$$）：适度平滑极端接触梯度尖峰通常影响不大，系统性方向偏差才会破坏学习。检验 WM 梯度方向不需要可微仿真器，取归一化动作梯度 $$d = g_{\text{WM}} / \|g_{\text{WM}}\|$$，从同一真实状态额外执行两条微扰序列 $$a^\pm = a \pm \epsilon d$$，计算 $$D_{\text{sim}} = \frac{J_{\text{sim}}(a^+) - J_{\text{sim}}(a^-)}{2\epsilon} \approx \nabla_a J_{\text{sim}}^\top d$$ 即可。在手内旋转等接触密集任务中，将这一指标按接触阶段（稳定抓握、滑动、脱离、新接触建立、换指）分段统计，比仅考察整体 MSE 更容易暴露关键帧里的反向梯度。
 
 </div>
