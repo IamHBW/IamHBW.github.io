@@ -6,8 +6,9 @@
  ******************************************************************************/
 
 :root {
-  --site-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --site-sans: Roboto, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --site-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --site-sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --site-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --global-bg-color: #fffdf8;
   --global-code-bg-color: rgba(168, 65, 43, 0.06);
@@ -46,10 +47,19 @@ html[data-theme="dark"] {
   --global-newsletter-text-color: #ebe3d6;
 }
 
-/* ---------- Typography: serif display, sans body (Roboto 400) with CJK fallbacks ---------- */
+/* ---------- Typography: editorial serif prose (Newsreader + Noto Serif SC), restrained sans UI & mono code ---------- */
 body {
-  font-family: var(--site-sans);
+  font-family: var(--site-serif);
+  font-size: 1.0625rem;
   font-weight: 400;
+  line-height: 1.72;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme="dark"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -61,7 +71,54 @@ h4,
 .header-bar h1,
 .publications h2.bibliography {
   font-family: var(--site-serif);
+  font-optical-sizing: auto;
   letter-spacing: -0.005em;
+}
+
+.navbar .navbar-nav,
+.navbar .dropdown-menu,
+footer.fixed-bottom,
+footer.sticky-bottom,
+.post-meta,
+.post-tags,
+.tag-category-list,
+.publications ol.bibliography li .abbr,
+.publications ol.bibliography li .links a.btn,
+.bibsearch-form-input,
+.news table th,
+.btn,
+.badge,
+.pagination {
+  font-family: var(--site-sans);
+}
+
+.navbar .navbar-nav {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.post-meta,
+.post-tags,
+.tag-category-list {
+  line-height: 1.5;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--site-mono);
+}
+
+:not(pre) > code {
+  font-size: 0.85em;
+  font-weight: 400;
+  padding: 0.1em 0.32em;
+}
+
+pre code {
+  font-size: 0.86rem;
+  line-height: 1.6;
 }
 
 h1,
@@ -106,7 +163,7 @@ article > h2 {
 
 strong,
 b {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--global-text-color);
 }
 
@@ -149,6 +206,7 @@ table.table a.news-title:hover {
 }
 
 .news table th {
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--global-text-color-light);
   font-variant-numeric: tabular-nums;
