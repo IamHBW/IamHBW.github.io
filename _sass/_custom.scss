@@ -50,9 +50,9 @@ html[data-theme="dark"] {
 /* ---------- Typography: editorial serif prose (Newsreader + Noto Serif SC), restrained sans UI & mono code ---------- */
 body {
   font-family: var(--site-serif);
-  font-size: 1.0625rem;
-  font-weight: 400;
-  line-height: 1.72;
+  font-size: clamp(1.08rem, 1.02rem + 0.25vw, 1.1875rem);
+  font-weight: 460;
+  line-height: 1.75;
   font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
 }
@@ -124,11 +124,11 @@ pre code {
 h1,
 h2,
 h3 {
-  font-weight: 500;
+  font-weight: 560;
 }
 
 .post-header .post-title {
-  font-weight: 400;
+  font-weight: 460;
 }
 
 .post-header .post-title .font-weight-bold,
@@ -158,12 +158,12 @@ article > h2 {
 }
 
 .post-list li h3 {
-  font-weight: 500;
+  font-weight: 550;
 }
 
 strong,
 b {
-  font-weight: 600;
+  font-weight: 680;
   color: var(--global-text-color);
 }
 
@@ -206,7 +206,7 @@ table.table a.news-title:hover {
 }
 
 .news table th {
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--global-text-color-light);
   font-variant-numeric: tabular-nums;
@@ -223,7 +223,7 @@ table.table a.news-title:hover {
 .publications ol.bibliography li .title {
   font-family: var(--site-serif);
   font-weight: 600;
-  font-size: 1.06rem;
+  font-size: 1.22rem;
 }
 
 .publications ol.bibliography li .author > em {
