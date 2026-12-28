@@ -8,7 +8,7 @@
   {
     "strings": {"about":"关于","blog":"博客","publications":"论文","projects":"项目","repositories":"代码仓库","cv":"简历","teaching":"教学","people":"成员","books":"书架","news":"动态","latest posts":"最新文章","selected publications":"代表论文","enjoy reading this article?":"喜欢这篇文章？","here are some more articles you might like to read next:":"你可能还想读："},
     "page": { "en": "Announcement_1", "zh": null },
-    "posts": {"/blog/2026/supermimic-multistep-rollout/": { "en": "Thoughts on SuperMimic (2): Why Is Multi-Step Rollout Supervised This Way?", "zh": "对supermimic的思考（2）：多步rollout，为什么是这么监督的？" },"/blog/2026/supermimic-position-loss/": { "en": "Thoughts on SuperMimic (1): Is Position Supervision Redundant?", "zh": "对supermimic的思考（1）：位置监督是否冗余？" }}
+    "posts": {"/blog/2026/supermimic-four-minimizers/": { "en": "Thoughts on SuperMimic (3): Which Optimum Is the World Model Converging To?", "zh": "对supermimic的思考（3）：世界模型到底在逼近哪个最优解？" },"/blog/2026/supermimic-multistep-rollout/": { "en": "Thoughts on SuperMimic (2): Why Is Multi-Step Rollout Supervised This Way?", "zh": "对supermimic的思考（2）：多步rollout，为什么是这么监督的？" },"/blog/2026/supermimic-position-loss/": { "en": "Thoughts on SuperMimic (1): Is Position Supervision Redundant?", "zh": "对supermimic的思考（1）：位置监督是否冗余？" }}
   }
 </script> <script src="/assets/js/lang-toggle.js?v=ed65fbf1d70d5e3cdcbcecc4e0882be5"></script> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Bowen</span> Hu </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/projects/">projects </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="lang-toggle" type="button" title="Switch language / 切换语言" aria-label="Switch language / 切换语言"> <span class="lang-opt" data-lang-opt="en">EN</span> <span class="lang-sep" aria-hidden="true">/</span> <span class="lang-opt" data-lang-opt="zh" lang="zh-CN">中</span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Announcement_1</h1> <p class="post-meta"> Created on December 26, 2026 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </p> </header> <article class="post-content"> <div id="markdown-content"> <p>Launched my personal homepage!</p> </div> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Bowen Hu. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
   window.alFolio = {
@@ -49,7 +49,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/blog/";
           },
-        },{id: "post-thoughts-on-supermimic-2-why-is-multi-step-rollout-supervised-this-way",
+        },{id: "post-thoughts-on-supermimic-3-which-optimum-is-the-world-model-converging-to",
+        
+          title: "Thoughts on SuperMimic (3): Which Optimum Is the World Model Converging To?",
+        
+        description: "Tracing four world-model optima (replay-buffer fit, on-policy rollout prediction, policy-gradient estimation, and actual policy improvement) and where each equality breaks.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/supermimic-four-minimizers/";
+          
+        },
+      },{id: "post-thoughts-on-supermimic-2-why-is-multi-step-rollout-supervised-this-way",
         
           title: "Thoughts on SuperMimic (2): Why Is Multi-Step Rollout Supervised This Way?",
         
