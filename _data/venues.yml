@@ -1,3 +1,7 @@
+"ICLR":
+  url: https://iclr.cc/
+  color: "#b8742a"
+
 "arXiv":
   url: https://arxiv.org/
   color: "#a8412b" # brick red, matches the site accent; other venues: use other warm shades (e.g. #8c3322, #b8742a, #6f5a3c)

@@ -1,0 +1,176 @@
+\documentclass[9.5pt]{article}
+
+\usepackage[a4paper,top=0.95cm,bottom=0.95cm,left=1.12cm,right=1.12cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fontspec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\usepackage{ragged2e}
+
+\setmainfont{Cambria}
+\setsansfont{Roboto Medium}
+\setmonofont{Courier New}
+
+\definecolor{ink}{HTML}{18212B}
+\definecolor{accent}{HTML}{0B4F6C}
+\definecolor{textgray}{HTML}{5F6975}
+\definecolor{linegray}{HTML}{AEB7C0}
+\definecolor{linkblue}{HTML}{0A5FA8}
+
+\pagestyle{empty}
+\color{ink}
+\setstretch{1.00}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{
+  leftmargin=1.2em,
+  label=\textcolor{accent}{\raisebox{0.15ex}{\scriptsize$\bullet$}},
+  itemsep=1.2pt,
+  topsep=1.4pt,
+  parsep=0pt,
+  partopsep=0pt,
+  after=\vspace{0.14em}
+}
+\renewcommand{\arraystretch}{1.04}
+\emergencystretch=1.5em
+\hfuzz=4pt
+\vfuzz=4pt
+
+\titleformat{\section}
+  {\sffamily\fontsize{10.8}{12.2}\selectfont\color{ink}}
+  {}{0pt}{}
+  [\vspace{-0.18em}{\color{linegray}\titlerule}]
+\titlespacing*{\section}{0pt}{0.52em}{0.28em}
+
+\newcommand{\Name}{BOWEN HU}
+\newcommand{\Email}{3240102471@zju.edu.cn}
+\newcommand{\Website}{iamhbw.github.io}
+\newcommand{\WebsiteUrl}{https://iamhbw.github.io}
+\newcommand{\SchoolLine}{Zhejiang University \enspace|\enspace B.Eng. in Robotics Engineering \enspace|\enspace Third-year Undergraduate}
+\newcommand{\GPA}{4.677 / 5.00}
+\newcommand{\RankInfo}{4 / 44}
+
+\newcommand{\contactsep}{\textcolor{linegray}{\enspace\textbar\enspace}}
+\newcommand{\ressection}[1]{\section*{#1}}
+\newcommand{\entry}[2]{%
+  \noindent{\itshape\color{textgray}#1}\textcolor{textgray}{\hspace{0.25em}/\hspace{0.35em}}{\upshape\color{ink}#2}\par
+}
+\newcommand{\courseentry}[2]{%
+  \par\noindent\hangindent=3.18cm\hangafter=1
+  \makebox[3.18cm][l]{\textcolor{textgray}{#1}}#2\par
+}
+\newcommand{\projectheading}[2]{%
+  \vspace{0.22em}
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+    {\strut\sffamily\fontsize{9.9}{11.4}\selectfont\color{accent}#1} & {\strut\sffamily\fontsize{8.7}{10.2}\selectfont\color{textgray}#2}
+  \end{tabularx}\par
+  \vspace{0.04em}
+}
+\newcommand{\pubitem}[3]{%
+  \vspace{0.16em}
+  \noindent\textbf{#1}\par
+  \noindent{\fontsize{8.7}{10.2}\selectfont\color{ink}#2}\par
+  \noindent{\fontsize{8.7}{10.2}\selectfont\color{textgray}#3}\par
+  \vspace{0.10em}
+}
+
+\begin{document}
+\fontsize{9.3}{10.8}\selectfont
+\begin{center}
+  {\sffamily\fontsize{20.5}{22.5}\selectfont\color{ink}\Name}\par
+  \vspace{0.12em}
+  {\small\color{textgray}\SchoolLine}\par
+  \vspace{0.16em}
+  {\small
+    \href{mailto:\Email}{\textcolor{linkblue}{\Email}}
+    \contactsep
+    \href{\WebsiteUrl}{\textcolor{linkblue}{\Website}}
+  }
+\end{center}
+
+\vspace{0.08em}
+\color{linegray}\hrule
+\color{ink}
+\vspace{0.14em}
+
+\ressection{EDUCATION}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+  \textbf{Zhejiang University} | College of Control Science and Engineering
+  &
+  \textcolor{textgray}{Sep 2024 -- Jun 2028 (Expected)}
+\end{tabularx}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+  \textit{B.Eng. in Robotics Engineering | Third-year Undergraduate}
+  &
+  Cumulative GPA: \textbf{\GPA}\quad Rank: \textbf{\RankInfo}
+\end{tabularx}
+\vspace{0.08em}
+\begingroup
+  \courseentry{Math \& Programming}{Calculus (A) I 95; Linear Algebra (A) 92; Programming Fundamentals and Laboratory 99; Embedded Systems 92}
+  \courseentry{Robotics \& Control}{Robotics I 90; Automatic Control Theory (B) 90; Signals and Systems 94; Mechanical Design Fundamentals (A) 98; ROS and Robot Simulation Software 96}
+  \courseentry{English}{CET-6 610; Excellent in oral examination; technical reading proficiency}
+\endgroup
+
+\ressection{PUBLICATIONS}
+\pubitem{PrismWAM: Decoupling State Representations in World Action Models}
+  {Tianyu Xin, Wanqi Zhong, \textbf{Bowen Hu}, Zhangchi Guo, Lijie Wang, Yiming Wang, Haoran Liao, Heyang Yu, Xiaoyu Tian, Zhiding Yu, Yiming Li.}
+  {\textbf{\color{accent}ICLR 2027} \enspace|\enspace Third author \enspace|\enspace \href{https://arxiv.org/abs/2610.26564}{\textcolor{linkblue}{arXiv:2610.26564}} \enspace|\enspace \href{https://prism-wam.github.io/}{\textcolor{linkblue}{Project Page}} \enspace|\enspace \href{https://github.com/THUSI-Lab/PrismWAM}{\textcolor{linkblue}{Code}}}
+
+\pubitem{Elucidating the Design Space of End-to-end Latent Representation Learning in World Action Models \textnormal{(E2EWAM)}}
+  {Junming Zhao, Shi Sheng, Jiacheng You, Chenxi Li, \textbf{Bowen Hu}, Chengbo Yuan, Yingdong Hu, Weirui Ye, Yang Gao.}
+  {arXiv preprint (Nov 2026) \enspace|\enspace Co-author \enspace|\enspace \href{https://arxiv.org/abs/2611.41351}{\textcolor{linkblue}{arXiv:2611.41351}} \enspace|\enspace \href{https://e2ewam.github.io/}{\textcolor{linkblue}{Project Page}}}
+
+\pubitem{Acting in Meters: Learning Metric Interactions for Precise Robotic Manipulation}
+  {Lijie Wang, Zheng Lu, Yiming Wang, Heyang Yu, Kenghou Hoi, \textbf{Bowen Hu}, Di Cui, Tianyu Xin, Haoran Liao, Wanqi Zhong, Xingjie Fan, Yizhao Xu, Ziliang Wang, Fei Gao, Yiming Li.}
+  {arXiv preprint (Sep 2026) \enspace|\enspace Co-author \enspace|\enspace \href{https://arxiv.org/abs/2609.18243}{\textcolor{linkblue}{arXiv:2609.18243}}}
+
+\ressection{RESEARCH EXPERIENCE}
+\projectheading{JEPA World Model (E2EWAM) | Tsinghua University}{Remote Research Internship | Advised by Yang Gao}
+\textcolor{textgray}{2026}\par
+\begin{itemize}
+  \item Contributed to data collection and training data infrastructure; optimized the DataLoader to improve data-loading throughput.
+  \item Enabled control over sampling composition within each batch to meet training experiments' data requirements.
+\end{itemize}
+
+\projectheading{World-Action Model Research | Litchi Intelligence / Tsinghua University}{Research Internship | Advised by Yiming Li}
+\textcolor{textgray}{Aug 1--Sep 13, 2026}\par
+\begin{itemize}
+  \item \textit{PrismWAM:} Built a distributed evaluation system across cloud environments, deploying simulation on RTX 5090 servers and model inference on H200 servers to match their respective compute requirements and improve evaluation efficiency.
+  \item \textit{PrismWAM:} Contributed to training and evaluation of multiple model variants and baseline methods, supporting comparative experiments.
+  \item \textit{PrismWAM:} Built real-world rollout infrastructure for policy execution and experimental data collection; contributed to robot debugging and optimization to improve task success rates.
+  \item \textit{Acting in Meters:} Contributed to experimental data collection and robot demo recording.
+\end{itemize}
+
+\ressection{COMPETITIONS}
+\projectheading{Lite3 Mobile Manipulation System}{Intelligent Robot Creativity Competition | Third Prize}
+\textcolor{textgray}{Preparation: approx. two weeks in early Jul 2026 \enspace|\enspace Competition: Aug 17--19, 2026}\par
+\begin{itemize}
+  \item Built the overall system architecture for a DEEP Robotics Lite3 quadruped with a lightweight manipulator, integrating the mobile platform, arm, and navigation functions.
+  \item Designed manipulator grasping and tuned navigation; integrated and debugged the hardware system to connect mobile navigation with arm operation.
+\end{itemize}
+
+\ressection{ENGINEERING PROJECTS}
+\projectheading{Physical Deployment of LEAP\_Hand\_Isaac\_Lab}{Engineering Practice | Jan 2026}
+\begin{itemize}
+  \item Reproduced LEAP\_Hand\_Isaac\_Lab for physical deployment by independently following English open-source documentation to configure the environment and run the code.
+  \item Diagnosed runtime issues using Linux, Python, and PyTorch, completing deployment debugging and validation on physical hardware.
+\end{itemize}
+
+\projectheading{Yahboom Mobile Robot: SLAM, Obstacle Avoidance, and Target Pushing}{Course Project | Jul 2025 (approx. one week)}
+\begin{itemize}
+  \item Shared SLAM and motion-control responsibilities with one teammate; debugged LiDAR, implemented obstacle avoidance, and integrated the robot to push designated cans to target locations.
+\end{itemize}
+
+\ressection{TECHNICAL SKILLS}
+\entry{Programming \& Tools}{Python, C++; Linux, ROS, PyTorch, Isaac Lab}
+\entry{Experimental Systems}{Distributed evaluation, real-world rollouts, robot integration, SLAM, navigation tuning, grasping design}
+\entry{Foundations}{Reinforcement learning; foundational study of Flow Matching and Score Matching}
+
+\ressection{RESEARCH INTERESTS}
+Robot autonomy; perception, planning, and control; mobile manipulation; reliable real-world deployment.
+
+\end{document}
